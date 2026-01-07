@@ -1,0 +1,560 @@
+// =====================================================================
+// SERVLET COMPLETE TUTORIAL (Inspired by Smart Programmer YT Playlist)
+// =====================================================================
+
+// ================================
+// 1️⃣ SERVLET DEFINITION
+// ================================
+// Servlet ek Java class hoti hai jo server side par run karti hai
+// Client (browser) se aane wali HTTP request ko process karti hai
+// Aur dynamic response generate karti hai
+
+// ================================
+// 2️⃣ SERVLET KYU USE HOTA HAI?
+// ================================
+// HTML static hoti hai
+// Servlet dynamic logic + DB operations handle karta hai
+
+// ================================
+// 3️⃣ SERVLET KAB USE HOTA HAI?
+// ================================
+// Login, Signup, Search, Payment, CRUD operations
+
+// ================================
+// 4️⃣ SERVLET KAHA RUN HOTA HAI?
+// ================================
+// Apache Tomcat (Web Container) ke andar
+// JVM ke andar (Server side)
+
+// ================================
+// 5️⃣ REAL WORLD EXAMPLE
+// ================================
+// Gmail Login, Amazon Order, Flipkart Cart
+
+// ================================
+// 6️⃣ DATA FLOW (SMART PROGRAMMER STYLE)
+// ================================
+// Browser → JSP(Form) → Servlet → JDBC(DB) → Servlet → JSP(Response)
+
+import java.io.*;
+import javax.servlet.*;
+import javax.servlet.http.*;
+
+@WebServlet("/login")
+public class SmartProgrammerServlet extends HttpServlet {
+
+    // ================================
+    // 7️⃣ SERVLET LIFE CYCLE
+    // ================================
+
+    // init() → ek hi baar call hota hai
+    public void init() throws ServletException {
+        // DB connection / resource initialize
+    }
+
+    // service() → har request ke liye call hota hai
+    protected void service(HttpServletRequest req, HttpServletResponse res)
+            throws ServletException, IOException {
+        // Mostly overridden nahi karte
+        super.service(req, res);
+    }
+
+    // destroy() → server band hone par
+    public void destroy() {
+        // Resource cleanup
+    }
+
+    // ================================
+    // 8️⃣ doGet() METHOD
+    // ================================
+    // URL based request (LESS SECURE)
+    protected void doGet(HttpServletRequest req, HttpServletResponse res)
+            throws ServletException, IOException {
+
+        res.setContentType("text/html");
+        PrintWriter out = res.getWriter();
+
+        // Request object use
+        String name = req.getParameter("name");
+
+        out.println("<h2>Hello " + name + "</h2>");
+    }
+
+    // ================================
+    // 9️⃣ doPost() METHOD
+    // ================================
+    // Form submit (MORE SECURE)
+    protected void doPost(HttpServletRequest req, HttpServletResponse res)
+            throws ServletException, IOException {
+
+        // Form data fetch
+        String username = req.getParameter("username");
+        String password = req.getParameter("password");
+
+        // ============================
+        // 1️⃣0️⃣ SESSION MANAGEMENT
+        // ============================
+        HttpSession session = req.getSession();
+        session.setAttribute("user", username);
+
+        // ============================
+        // 1️⃣1️⃣ COOKIE
+        // ============================
+        Cookie ck = new Cookie("username", username);
+        res.addCookie(ck);
+
+        // ============================
+        // 1️⃣2️⃣ REQUEST DISPATCHER
+        // ============================
+        // forward → same request
+        RequestDispatcher rd = req.getRequestDispatcher("dashboard.jsp");
+        rd.forward(req, res);
+
+        // ============================
+        // 1️⃣3️⃣ SEND REDIRECT
+        // ============================
+        // res.sendRedirect("dashboard.jsp");
+    }
+
+    // ================================
+    // 1️⃣4️⃣ SERVLET MAPPING
+    // ================================
+    // @WebServlet("/login") OR web.xml
+
+    // ================================
+    // 1️⃣5️⃣ THREADING CONCEPT
+    // ================================
+    // Servlet ka ek hi object hota hai
+    // Multiple users → multiple threads
+
+    int count; // ❌ NOT thread-safe
+    // Local variables → SAFE
+
+    // ================================
+    // 1️⃣6️⃣ MVC ROLE
+    // ================================
+    // Servlet → Controller
+    // JSP → View
+    // JDBC → Model
+}
+
+
+
+
+_---------------------/////////----+++++------+-+----------++---+-+-+-+-+-+-+
+-+-+-+-+-+-+-+-+-+&+-+&+-+-+----------------------------++--+--+--+&+-&----+-
+
+
+// =====================================================================
+// 🔥 SERVLET INTERVIEW QUESTIONS (SMART PROGRAMMER LEVEL)
+// =====================================================================
+
+// Q1. What is Servlet?
+// A. Servlet ek server-side Java component hai jo HTTP request handle karta hai
+
+// Q2. Servlet lifecycle?
+// A. init() → service() → destroy()
+
+// Q3. Why servlet is not thread safe?
+// A. Single instance multiple threads handle karta hai
+
+// Q4. doGet vs doPost?
+// A. GET URL based, POST secure form submit
+
+// Q5. forward vs sendRedirect?
+// A. forward same request, redirect new request
+
+// Q6. Session vs Cookie?
+// A. Session server side, Cookie client side
+
+// Q7. Why HttpServlet used instead of GenericServlet?
+// A. Because web works on HTTP protocol
+
+// Q8. Servlet role in MVC?
+// A. Controller
+
+// Q9. How servlet handles multiple users?
+// A. Using multithreading
+
+// Q10. Real-world servlet use?
+// A. Login, Payment, Booking systems
+
+
+
+
+____________________________________________________________________________
+____________________________________________________________________________
+
+
+// =====================================================================
+// JDBC COMPLETE TUTORIAL (DEEP + BARIKI SE)
+// =====================================================================
+
+// ================================
+// 1️⃣ JDBC DEFINITION
+// ================================
+// JDBC (Java Database Connectivity) ek standard API hai
+// jo Java application ko Database ke saath baat karne deti hai
+
+// ================================
+// 2️⃣ JDBC REAL DATA FLOW (END TO END)
+// ================================
+// Browser / Java App / Servlet
+//        ↓
+// JDBC API (Connection, Statement)
+//        ↓
+// JDBC Driver (MySQL Driver)
+//        ↓
+// Database (MySQL)
+
+import java.sql.*;
+import javax.sql.DataSource;
+import com.mysql.cj.jdbc.MysqlDataSource;
+
+public class DeepJDBC {
+
+    public static void main(String[] args) {
+
+        // =====================================================
+        // 3️⃣ DATABASE DETAILS (REAL WORLD CONFIG)
+        // =====================================================
+        String url = "jdbc:mysql://localhost:3306/companydb";
+        String user = "root";
+        String password = "password";
+
+        // =====================================================
+        // 4️⃣ DRIVER LOADING (AUTOMATIC IN MODERN JDBC)
+        // =====================================================
+        // Class.forName("com.mysql.cj.jdbc.Driver"); // optional
+
+        // =====================================================
+        // 5️⃣ CONNECTION USING DRIVER MANAGER
+        // =====================================================
+        try (Connection con = DriverManager.getConnection(url, user, password)) {
+
+            // WHY CONNECTION?
+            // Java aur DB ke beech ek pipe
+
+            // =====================================================
+            // 6️⃣ STATEMENT (STATIC QUERY)
+            // =====================================================
+            Statement st = con.createStatement();
+            ResultSet rs = st.executeQuery("SELECT * FROM employee");
+
+            while (rs.next()) {
+                System.out.println(rs.getInt("id") + " " + rs.getString("name"));
+            }
+
+            // =====================================================
+            // 7️⃣ PREPARED STATEMENT (BEST PRACTICE)
+            // =====================================================
+            String insertSQL = "INSERT INTO employee(name,salary) VALUES (?,?)";
+            PreparedStatement ps = con.prepareStatement(insertSQL);
+            ps.setString(1, "Rahul");
+            ps.setInt(2, 50000);
+            ps.executeUpdate();
+
+            // WHY PREPARED STATEMENT?
+            // - Fast
+            // - SQL Injection safe
+
+            // =====================================================
+            // 8️⃣ UPDATE QUERY
+            // =====================================================
+            PreparedStatement ups = con.prepareStatement(
+                "UPDATE employee SET salary=? WHERE name=?"
+            );
+            ups.setInt(1, 60000);
+            ups.setString(2, "Rahul");
+            ups.executeUpdate();
+
+            // =====================================================
+            // 9️⃣ DELETE QUERY
+            // =====================================================
+            PreparedStatement dps = con.prepareStatement(
+                "DELETE FROM employee WHERE name=?"
+            );
+            dps.setString(1, "Rahul");
+            dps.executeUpdate();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        // =====================================================
+        // 🔟 DATASOURCE (ADVANCED / REAL PROJECT)
+        // =====================================================
+        try {
+            MysqlDataSource ds = new MysqlDataSource();
+            ds.setURL(url);
+            ds.setUser(user);
+            ds.setPassword(password);
+
+            Connection con2 = ds.getConnection();
+
+            PreparedStatement ps2 = con2.prepareStatement(
+                "SELECT COUNT(*) FROM employee"
+            );
+            ResultSet rs2 = ps2.executeQuery();
+            if (rs2.next()) {
+                System.out.println("Total Employees: " + rs2.getInt(1));
+            }
+
+            con2.close();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+💥💥💥💥💥💥💥💥💥💥💥💥💥💥💥💥💥💥💥💥💥💥💥💥💥💥💥💥💥💥💥💥💥
+💥💥💥💥💥💥💥💥💥💥💥💥
+// =====================================================================
+// 🔥 JDBC INTERVIEW (BARIKI + FAANG BASE)
+// =====================================================================
+
+// Q1. Connection kya hota hai?
+// A. Java aur Database ke beech communication pipe
+
+// Q2. DriverManager vs DataSource?
+// A. DataSource pooling support karta hai (Fast)
+
+// Q3. Why connection pooling?
+// A. Har request pe new connection costly hota hai
+
+// Q4. PreparedStatement vs Statement?
+// A. PreparedStatement secure + precompiled
+
+// Q5. AutoCloseable try-with-resources kyu?
+// A. Memory leak avoid karne ke liye
+
+// Q6. JDBC real project me kaha?
+// A. DAO layer, Service layer
+
+
+
+
+💥💥💥💥💥💥💥💥💥💥💥💥💥💥💥💥💥💥💥💥💥💥💥💥💥💥💥💥💥💥💥💥💥💥💥💥💥
+
+
+<%-- ================================================================
+JSP COMPLETE THEORY + CODE (BEGINNER → ADVANCED)
+FORMAT: Definition | Kyu | Kab | Kaha | Kaise | Real World | Interview
+=============================================================== --%>
+
+<%-- ================================================================
+1️⃣ JSP KYA HAI?
+===============================================================
+JSP (Java Server Pages) ek SERVER-SIDE TECHNOLOGY hai
+Jo HTML ke andar Java code likhne ki facility deti hai
+
+Servlet = Java heavy
+JSP = HTML friendly
+
+JSP internally Servlet me convert hoti hai
+=============================================================== --%>
+
+<%-- ================================================================
+2️⃣ JSP KYU USE KARTE HAIN?
+===============================================================
+- UI banane ke liye
+- Dynamic data show karne ke liye
+- Servlet ka output display karne ke liye
+
+Servlet + JSP = MVC architecture
+=============================================================== --%>
+
+<%-- ================================================================
+3️⃣ JSP KAB USE KARTE HAIN?
+===============================================================
+- Jab data sirf DISPLAY karna ho
+- Dashboard
+- Profile Page
+- Result Page
+
+NOTE:
+Business logic JSP me NAHI likhte (Best Practice)
+=============================================================== --%>
+
+<%-- ================================================================
+4️⃣ JSP KAHA RUN HOTI HAI?
+===============================================================
+- Server side (Tomcat)
+- Browser sirf HTML receive karta hai
+=============================================================== --%>
+
+<%-- ================================================================
+5️⃣ JSP LIFE CYCLE (VERY IMPORTANT)
+===============================================================
+.jsp
+ ↓
+Translation (.java servlet)
+ ↓
+Compilation (.class)
+ ↓
+Loading
+ ↓
+Init()
+ ↓
+Service()
+ ↓
+Destroy()
+=============================================================== --%>
+
+<html>
+<body>
+
+<%-- ================================================================
+6️⃣ SCRIPTLET TAG
+===============================================================
+Java code likhne ke liye
+=============================================================== --%>
+
+<%
+    int a = 10;
+    int b = 20;
+    int c = a + b;
+%>
+
+<%-- ================================================================
+7️⃣ EXPRESSION TAG
+===============================================================
+Output print karne ke liye
+=============================================================== --%>
+
+<h2>Sum is : <%= c %></h2>
+
+<%-- ================================================================
+8️⃣ DECLARATION TAG
+===============================================================
+Class-level variable / method
+=============================================================== --%>
+
+<%!
+    int x = 100;
+    public int square(int n) {
+        return n * n;
+    }
+%>
+
+<h3>Square : <%= square(5) %></h3>
+
+<%-- ================================================================
+9️⃣ JSP IMPLICIT OBJECTS (MOST IMPORTANT)
+===============================================================
+request  → client se data
+response → client ko data
+session  → user data store
+application → app-level data
+out → print writer
+config → servlet config
+pageContext → page data
+page → current object
+exception → error handling
+=============================================================== --%>
+
+<%
+    String username = request.getParameter("user");
+    session.setAttribute("uname", username);
+%>
+
+<h2>Welcome <%= session.getAttribute("uname") %></h2>
+
+<%-- ================================================================
+🔟 JSP DIRECTIVE TAGS
+=============================================================== --%>
+
+<%@ page language="java" contentType="text/html" %>
+<%@ include file="header.jsp" %>
+
+<%-- ================================================================
+1️⃣1️⃣ JSP ACTION TAGS
+=============================================================== --%>
+
+<jsp:include page="menu.jsp" />
+<jsp:forward page="home.jsp" />
+
+<%-- ================================================================
+1️⃣2️⃣ JSP USEBEAN (MVC START)
+=============================================================== --%>
+
+<jsp:useBean id="u" class="model.User" scope="session" />
+<jsp:setProperty name="u" property="*" />
+
+<%-- ================================================================
+1️⃣3️⃣ JSP + SERVLET DATA FLOW (REAL PROJECT)
+===============================================================
+FORM (JSP)
+ ↓
+Servlet (Logic)
+ ↓
+JDBC (DB)
+ ↓
+Servlet
+ ↓
+JSP (Display)
+=============================================================== --%>
+
+<%-- ================================================================
+1️⃣4️⃣ JSP REAL WORLD EXAMPLES
+===============================================================
+- Login success page
+- E-commerce product page
+- Bank account dashboard
+=============================================================== --%>
+
+<%-- ================================================================
+1️⃣5️⃣ JSP VS SERVLET (INTERVIEW)
+===============================================================
+JSP = View Layer
+Servlet = Controller
+
+JSP easy for UI
+Servlet powerful for logic
+=============================================================== --%>
+
+<%-- ================================================================
+1️⃣6️⃣ BEST PRACTICES (FAANG LEVEL)
+===============================================================
+❌ Logic in JSP
+✔️ Logic in Servlet
+✔️ JSP only for display
+✔️ Use EL & JSTL (advanced)
+=============================================================== --%>
+
+<%-- ================================================================
+1️⃣7️⃣ COMMON ERRORS
+===============================================================
+- NullPointerException (session)
+- ClassNotFoundException
+- 500 server error
+=============================================================== --%>
+
+<%-- ================================================================
+1️⃣8️⃣ INTERVIEW QUESTIONS + ANSWERS
+===============================================================
+Q1: JSP internally kya hoti hai?
+Ans: Servlet
+
+Q2: JSP implicit objects kitne?
+Ans: 9
+
+Q3: JSP me business logic kyu nahi?
+Ans: Separation of concern
+
+Q4: MVC me JSP ka role?
+Ans: View
+
+Q5: JSP secure hai?
+Ans: Logic nahi hota isliye safe
+=============================================================== --%>
+
+</body>
+</html>
+
+
+
+
+
+
+
+
+
